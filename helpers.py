@@ -1,7 +1,7 @@
 import requests
 from faker import Faker
 
-fake = Faker('ru_RU')
+fake = Faker()
 
 BASE_URL = "https://qa-scooter.praktikum-services.ru/api/v1"
 
