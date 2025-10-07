@@ -41,3 +41,28 @@ def login_courier(login, password):
     payload = {"login": login, "password": password}
     response = requests.post(f'{BASE_URL}/courier/login', data=payload)
     return response
+
+def generate_order_data(color=None):
+    order_data = {
+        "firstName": fake.first_name(),
+        "lastName": fake.last_name(),
+        "address": fake.address().replace('\n', ', '),
+        "metroStation": fake.random_int(min=1, max=10),
+        "phone": fake.phone_number(),
+        "rentTime": fake.random_int(min=1, max=7),
+        "deliveryDate": fake.date_between(start_date='today', end_date='+30d').isoformat(),
+        "comment": fake.sentence()
+    }
+    
+    if color is not None:
+        if isinstance(color, list):
+            order_data["color"] = color
+        else:
+            order_data["color"] = [color]
+    
+    return order_data
+
+def create_order(color=None):
+    payload = generate_order_data(color)
+    response = requests.post(f'{BASE_URL}/orders', json=payload)
+    return response
