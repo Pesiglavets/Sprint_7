@@ -36,3 +36,8 @@ def register_new_courier():
         return login, password, first_name
     else:
         return None
+    
+def login_courier(login, password):
+    payload = {"login": login, "password": password}
+    response = requests.post(f'{BASE_URL}/courier/login', data=payload)
+    return response

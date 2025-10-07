@@ -37,7 +37,7 @@ class TestCourierCreation:
         assert "Этот логин уже используется" in response.json()["message"]
 
     @allure.title("Тест создания курьера без обязательных полей")
-    @allure.description("Проверка ошибки при отсутствии обязательных полей")
+    @allure.description("Проверка ошибки регистрации при отсутствии обязательных полей")
     @pytest.mark.parametrize("missing_field", ["login", "password", "firstName"])
     def test_create_courier_missing_field_fails(self, missing_field):
         login, password, first_name = generate_courier_data()
