@@ -66,3 +66,8 @@ def create_order(color=None):
     payload = generate_order_data(color)
     response = requests.post(f'{BASE_URL}/orders', json=payload)
     return response
+
+def get_orders_list():
+    """Получает список заказов"""
+    response = requests.get(f'{BASE_URL}/orders')
+    return response
