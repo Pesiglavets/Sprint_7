@@ -34,8 +34,14 @@ def register_new_courier():
     
     if response.status_code == 201:
         return login, password, first_name
-    else:
-        return None
+    elif response.status_code == 409:
+        login, password, first_name = generate_courier_data()
+        payload = {"login": login, "password": password, "firstName": first_name}
+        response = requests.post(f'{BASE_URL}/courier', data=payload)
+        
+        if response.status_code == 201:
+            return login, password, first_name 
+    return None
     
 def login_courier(login, password):
     payload = {"login": login, "password": password}
@@ -68,6 +74,49 @@ def create_order(color=None):
     return response
 
 def get_orders_list():
-    """Получает список заказов"""
     response = requests.get(f'{BASE_URL}/orders')
     return response
+
+def create_courier_and_return_id():
+    login, password, first_name = generate_courier_data()
+    
+    payload = {
+        "login": login,
+        "password": password,
+        "firstName": first_name
+    }
+    
+    response = requests.post(f'{BASE_URL}/courier', data=payload)
+    
+    if response.status_code == 201:
+        login_response = login_courier(login, password)
+        if login_response.status_code == 200:
+            courier_id = login_response.json()["id"]
+            return courier_id, login, password
+    elif response.status_code == 409:
+        login, password, first_name = generate_courier_data()
+        payload = {"login": login, "password": password, "firstName": first_name}
+        response = requests.post(f'{BASE_URL}/courier', data=payload)
+        
+        if response.status_code == 201:
+            login_response = login_courier(login, password)
+            if login_response.status_code == 200:
+                courier_id = login_response.json()["id"]
+                return courier_id, login, password
+    
+    return None
+
+def delete_courier(courier_id):
+    response = requests.delete(f'{BASE_URL}/courier/{courier_id}')
+    return response
+
+def accept_order(order_id, courier_id):
+    response = requests.put(f'{BASE_URL}/orders/accept/{order_id}?courierId={courier_id}')
+    return response
+
+def get_order_by_track(track):
+    response = requests.get(f'{BASE_URL}/orders/track', params={"t": track})
+    return response
+
+def generate_tracking_number():
+    return fake.random_int(min=1000000, max=9999999)
